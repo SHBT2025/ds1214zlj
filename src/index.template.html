@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>侏罗纪：静默撤离</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="grain"></div>
+  <div id="scanlines"></div>
+  <div id="vignette"></div>
+  <div id="hide-overlay"></div>
+  <div id="threat"></div>
+  <div id="damage"></div>
+  <div id="lightning-flash"></div>
+
+  <div id="hud" class="hidden">
+    <div id="objective">
+      <div class="eyebrow"><span class="pulse-dot"></span>当前目标</div>
+      <div id="objective-text">到外部小建筑的地下室，启动备用电源</div>
+    </div>
+
+    <div id="ammo">
+      <div id="ammo-count">4</div>
+      <div class="ammo-label"><span>9MM</span> · 手枪 <em id="ammo-reserve">备用 00</em></div>
+    </div>
+
+    <div id="sound-hud">
+      <div class="sound-head">
+        <span>声音暴露</span>
+        <b id="sound-name">枪声</b>
+        <em id="sound-range">58m</em>
+      </div>
+      <div class="sound-track"><div id="sound-fill"></div></div>
+    </div>
+
+    <div id="crosshair"><i></i></div>
+    <div id="prompt">
+      <kbd>E</kbd><span id="prompt-text">打开门</span>
+    </div>
+    <div id="progress">
+      <div class="progress-head"><span id="progress-label">正在启动备用电源</span><em id="progress-pct">0%</em></div>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+    </div>
+    <div id="toast"></div>
+  </div>
+
+  <div id="overlay-start" class="overlay">
+    <div class="start-inner">
+      <div class="kicker"><span class="kicker-line"></span>IN-GEN · ISLA NUBAR · 1993</div>
+      <h1>侏罗纪<span>静默撤离</span></h1>
+      <div class="subtitle">JURASSIC PARK <b>/</b> SILENT EVAC</div>
+      <p class="tagline">断电之后，不要让它听见你。</p>
+      <p class="brief">暴雨将至，游客中心一片漆黑。备用电源在庭院外配电小楼的地下室。<br>找到无线电，呼叫撤离，然后活着抵达屋顶停机坪。</p>
+      <div class="controls">
+        <div><kbd>W A S D</kbd><span>移动</span></div>
+        <div><kbd>鼠标</kbd><span>环视</span></div>
+        <div><kbd>Shift</kbd><span>奔跑 <i>声音更大</i></span></div>
+        <div><kbd>Ctrl / C</kbd><span>蹲下 <i>切换</i></span></div>
+        <div><kbd>E</kbd><span>互动 / 开门 / 躲藏</span></div>
+        <div><kbd>F</kbd><span>手电筒</span></div>
+        <div id="ctrl-gun"><kbd>鼠标左键</kbd><span>开枪 <i>会引来它们</i></span></div>
+        <div id="ctrl-reload"><kbd>R</kbd><span>换弹 <i>弹匣</i></span></div>
+        <div><kbd>Esc</kbd><span>暂停</span></div>
+      </div>
+      <div class="rule-line">关上的门能暂时挡住视线与追捕。蹲下、静止、熄灭手电，能让你更难被发现。</div>
+      <button id="btn-start" type="button"><span>进入园区</span><i>ENTER</i></button>
+      <div class="footnote">全程序化生成 · 无外部素材 · 建议佩戴耳机</div>
+    </div>
+  </div>
+
+  <div id="overlay-pause" class="overlay hidden">
+    <div class="pause-card">
+      <div class="kicker"><span class="kicker-line"></span>PAUSED</div>
+      <h2>灯光熄灭了</h2>
+      <p>它们还在黑暗里移动。</p>
+      <button id="btn-resume" type="button"><span>点击继续</span><i>RESUME</i></button>
+      <div class="pause-keys"><kbd>W A S D</kbd> 移动 <kbd>Shift</kbd> 奔跑 <kbd>Ctrl / C</kbd> 蹲下 <kbd>E</kbd> 互动 <kbd>F</kbd> 手电 <kbd>左键</kbd> 开枪 <kbd>R</kbd> 换弹</div>
+    </div>
+  </div>
+
+  <div id="overlay-dead" class="overlay hidden">
+    <div class="dead-card">
+      <div class="kicker danger"><span class="kicker-line"></span>YOU WERE FOUND</div>
+      <h2 id="dead-title">你被撕碎了</h2>
+      <p id="dead-sub">黑暗里传来一声短促的嘶吼，然后一切归于寂静。</p>
+      <div class="respawn-line"><span></span>正在返回最近的安全检查点</div>
+    </div>
+  </div>
+
+  <div id="overlay-win" class="overlay hidden">
+    <div class="win-inner">
+      <div class="kicker"><span class="kicker-line"></span>EVACUATED</div>
+      <h2>你活着离开了努布拉岛</h2>
+      <p class="win-sub">直升机的螺旋桨声盖过了森林深处的咆哮。游客中心的灯在身后一盏盏熄灭。</p>
+      <div class="stats">
+        <div><span>用时</span><b id="win-time">00:00</b></div>
+        <div><span>枪声</span><b id="win-shots">0</b></div>
+        <div><span>倒下</span><b id="win-deaths">0</b></div>
+        <div><span>剩余弹药</span><b id="win-ammo">0</b></div>
+      </div>
+      <button id="btn-restart" type="button"><span>再玩一次</span><i>REPLAY</i></button>
+    </div>
+  </div>
+
+  <div id="loading">正在生成园区…</div>
+  <div id="debug-collision" class="hidden">碰撞体审计</div>
+</div>
+
+<!-- UPGRADE module 1: Three.js r185 + addons via import map (no bundler, still a single HTML file) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+/*__JS__*/
+</script>
+</body>
+</html>
